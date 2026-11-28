@@ -1,0 +1,18 @@
+# Audio output
+*.mp3
+*.wav
+*.m4a
+*.ogg
+
+# Keys and secrets
+.env
+*.key
+*credentials*.json
+service-account*.json
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
