@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths: ["episodes/**", "podcast.json", "cover.jpg", "tools/**", ".github/workflows/publish.yml"]
   workflow_dispatch:
+  schedule:
+    # 06:15 and 08:15 South African time, Monday to Friday: pick up the day's episode
+    - cron: "15 4 * * 1-5"
+    - cron: "15 6 * * 1-5"
 
 permissions:
   contents: write
@@ -18,6 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      - name: Copy new episodes from the writing repository
+        # The daily Claude task still commits scripts to Gotocomm/southern-africa-brief.
+        # Copy any episode that already has audio there, so it is not voiced twice.
+        run: |
+          src=Gotocomm/southern-africa-brief
+          rm -rf /tmp/src && git clone -q --depth 1 "https://github.com/$src.git" /tmp/src
+          for f in /tmp/src/episodes/*.md; do
+            slug=$(basename "$f" .md)
+            if [ -f "/tmp/src/site/audio/$slug.mp3" ] && ! cmp -s "$f" "episodes/$slug.md"; then
+              cp "$f" "episodes/$slug.md"
+              cp "/tmp/src/site/audio/$slug.mp3" "site/audio/$slug.mp3"
+              echo "Copied $slug"
+            fi
+          done
 
       - uses: actions/setup-python@v6
         with:
@@ -38,9 +57,9 @@ jobs:
         run: |
           git config user.name "Southern Africa Brief"
           git config user.email "admin@namela.org"
-          git add site/audio
+          git add site/audio episodes
           if ! git diff --cached --quiet; then
-            git commit -m "Audio for $(date -u +%F) [skip ci]"
+            git commit -m "Episodes and audio for $(date -u +%F) [skip ci]"
             git push
           fi
 
