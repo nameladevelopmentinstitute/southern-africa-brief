@@ -1,6 +1,7 @@
 # Episode file format
 
 One file per episode in `episodes/`, named `YYYY-MM-DD.md` (the date it airs, South African time).
+Weekend Reset episodes (Saturday and Sunday) have two editions a day, named `YYYY-MM-DD-morning.md` (goes out at 06:00) and `YYYY-MM-DD-evening.md` (goes out at 18:00).
 
 ```markdown
 ---
@@ -26,7 +27,7 @@ Rules the build checks:
 - `date` must match the file name.
 - `title`, `description` and a `## Script` section are required.
 - The spoken script must be 120 to 2,200 words.
-- `type` is `daily` (Tuesday to Friday) or `monday`.
+- `type` is `daily` (Tuesday to Friday), `monday`, or `weekend` (Saturday and Sunday).
 - `status: publish` goes out automatically. `status: draft` is kept back. If `auto_publish` is `false` in `podcast.json`, only `status: approved` goes out.
 
 What is read aloud: everything under `## Script`, except lines that are only a bracketed label such as `**[STORY 1]**`. Bold marks and links are removed before the voice reads it.

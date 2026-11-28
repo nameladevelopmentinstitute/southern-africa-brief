@@ -1,14 +1,16 @@
 # The Southern Africa Brief
 
-A weekday podcast from Namela Development Institute that runs itself.
+A podcast from Namela Development Institute that runs itself: a news bulletin on weekdays, and the Weekend Reset on Saturdays and Sundays.
 
 ## How it works
 
-1. **06:13 each weekday:** a Claude scheduled task researches the day's news on education, skills, gender equality and digital inclusion. It writes the script and saves it here as `episodes/YYYY-MM-DD.md`. It also saves a readable copy as a Claude Doc.
+1. **05:33 each weekday:** a Claude scheduled task researches the day's news on education, skills, gender equality and digital inclusion. It writes the script and saves it here as `episodes/YYYY-MM-DD.md`. It also saves a readable copy as a Claude Doc.
 2. **A few minutes later:** GitHub turns the script into audio with a South African voice (Microsoft's "Leah"), adds it to the podcast feed and updates the website.
 3. **Listeners** get the new episode in any podcast app that follows the feed.
 
 Monday's episode is longer (about 10 minutes); Tuesday to Friday are about 5 minutes.
+
+On Saturdays and Sundays the Weekend Reset goes out twice a day, about 10 minutes each: a morning edition (written at about 05:30) and an evening edition (written at about 17:30). It is a calmer, big brother or big sister style conversation about wellbeing and growth, with a short round-up of good news. Weekend files are named `YYYY-MM-DD-morning.md` and `YYYY-MM-DD-evening.md`.
 
 ## Addresses
 
@@ -36,7 +38,7 @@ To hold back one episode, change `status: publish` to `status: draft` in its fil
 
 ## Files
 
-- `episodes/`: the scripts, one per day.
+- `episodes/`: the scripts, one per weekday and two per weekend day.
 - `site/audio/`: the audio files (made automatically).
 - `tools/build.py`: makes the audio, the feed and the web page.
 - `.github/workflows/publish.yml`: runs the build when a new script arrives.
