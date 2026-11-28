@@ -56,7 +56,7 @@ jobs:
       - name: Save new audio to the repository
         run: |
           git config user.name "Southern Africa Brief"
-          git config user.email "admin@namela.org"
+          git config user.email "podcast@namela.org"
           git add site/audio episodes
           if ! git diff --cached --quiet; then
             git commit -m "Episodes and audio for $(date -u +%F) [skip ci]"
@@ -69,7 +69,7 @@ jobs:
           cd /tmp/pages
           git init -q -b gh-pages
           git config user.name "Southern Africa Brief"
-          git config user.email "admin@namela.org"
+          git config user.email "podcast@namela.org"
           git add -A
           git commit -qm "Site for $(date -u +%F)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
