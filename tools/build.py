@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build The Southern Africa Brief: turn episode scripts into audio and a podcast feed.
 
-Reads episodes/YYYY-MM-DD.md, creates site/audio/YYYY-MM-DD.mp3 for any episode
+Reads episodes/YYYY-MM-DD.md (weekend editions: YYYY-MM-DD-morning.md and
+YYYY-MM-DD-evening.md), creates site/audio/<same name>.mp3 for any episode
 that has no audio yet, then rewrites site/feed.xml and site/index.html.
 Usage: python3 tools/build.py [--no-audio]   (--no-audio only checks scripts and rebuilds the feed)
 """
@@ -37,7 +38,7 @@ def parse(path):
         raise ValueError("missing a '## Script' section")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta.get("date", "")):
         raise ValueError("date must be YYYY-MM-DD")
-    if not re.fullmatch(re.escape(meta["date"]) + r"(-v\d+)?", path.stem):
+    if not re.fullmatch(re.escape(meta["date"]) + r"(-v\d+|-morning|-evening)?", path.stem):
         raise ValueError(f"date {meta['date']} does not match the file name")
     for k in ("title", "description"):
         if not meta.get(k):
@@ -101,6 +102,11 @@ def hms(sec):
     return f"{sec // 3600:02d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
 
 
+def pub_time(ep):
+    hour = 18 if ep["slug"].endswith("-evening") else 6
+    return dt.datetime.fromisoformat(ep["meta"]["date"]).replace(hour=hour, tzinfo=SAST)
+
+
 def build_feed(eps):
     base = CFG["site_url"].rstrip("/") + "/"
     # Keep episode IDs stable across hosting moves so apps do not show duplicates.
@@ -110,7 +116,7 @@ def build_feed(eps):
     items = []
     for ep in eps:
         m, mp3 = ep["meta"], AUDIO / f"{ep['slug']}.mp3"
-        pub = dt.datetime.fromisoformat(m["date"]).replace(hour=6, tzinfo=SAST)
+        pub = pub_time(ep)
         notes = f"<p>{escape(m['description'])}</p><p>This episode is researched and written with AI for Namela Development Institute, and voiced by AI.</p>"
         if ep["sources"]:
             notes += "<p>Sources:</p><ul>" + "".join(
@@ -200,7 +206,7 @@ def main():
             print("  voice used:", synthesise(ep["spoken"], mp3))
         ep["seconds"] = duration(mp3)
         eps.append(ep)
-    eps.sort(key=lambda e: e["slug"], reverse=True)
+    eps.sort(key=lambda e: (pub_time(e), e["slug"]), reverse=True)
     build_feed(eps)
     build_page(eps)
     print(f"Feed built with {len(eps)} episode(s).")
