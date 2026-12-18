@@ -16,6 +16,9 @@ EP_DIR, SITE, AUDIO = ROOT / "episodes", ROOT / "site", ROOT / "site" / "audio"
 CFG = json.loads((ROOT / "podcast.json").read_text(encoding="utf-8"))
 SAST = dt.timezone(dt.timedelta(hours=2))
 MIN_WORDS, MAX_WORDS = 120, 2200
+# Apple Podcasts guideline 1.11: AI-made audio must be disclosed in the audio and the metadata.
+# This line is read aloud at the end of every new episode and added to every episode's show notes.
+AI_LINE = "The Southern Africa Brief is researched and written with AI for Namela Development Institute, and voiced by AI."
 
 
 def parse(path):
@@ -117,7 +120,7 @@ def build_feed(eps):
     for ep in eps:
         m, mp3 = ep["meta"], AUDIO / f"{ep['slug']}.mp3"
         pub = pub_time(ep)
-        notes = f"<p>{escape(m['description'])}</p><p>This episode is researched and written with AI for Namela Development Institute, and voiced by AI.</p>"
+        notes = f"<p>{escape(m['description'])}</p><p>{escape(AI_LINE)}</p>"
         if ep["sources"]:
             notes += "<p>Sources:</p><ul>" + "".join(
                 f'<li><a href="{escape(u)}">{escape(t)}</a></li>' for t, u in ep["sources"]) + "</ul>"
@@ -175,7 +178,7 @@ h1{{margin:0;font-size:28px}} h2{{font-size:19px;margin:0 0 6px}} article{{paddi
 audio{{width:100%;margin-top:6px}} a{{color:#112047}} .sub{{color:#555;font-size:15px}}
 </style></head><body>
 <header><img src="cover.jpg" alt=""><div><h1>{html.escape(CFG['title'])}</h1>
-<p class="sub">{html.escape(CFG['description'])}</p><p class="sub"><a href="feed.xml">Podcast feed (RSS)</a></p></div></header>
+<p class="sub">{html.escape(CFG['description'])}</p><p class="sub">{html.escape(AI_LINE)}</p><p class="sub"><a href="feed.xml">Podcast feed (RSS)</a></p></div></header>
 {rows or '<p>The first episode is on its way.</p>'}
 </body></html>
 """
@@ -203,7 +206,8 @@ def main():
                 print(f"{path.name}: valid, {ep['words']} words, audio not made (--no-audio)")
                 continue
             print(f"{path.name}: making audio ({ep['words']} words)")
-            print("  voice used:", synthesise(ep["spoken"], mp3))
+            # The AI disclosure is spoken last, after the episode's own closing words.
+            print("  voice used:", synthesise(ep["spoken"] + "\n\n" + AI_LINE, mp3))
         ep["seconds"] = duration(mp3)
         eps.append(ep)
     eps.sort(key=lambda e: (pub_time(e), e["slug"]), reverse=True)
